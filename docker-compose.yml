@@ -1,0 +1,38 @@
+services:
+  nextcloud_db:
+    image: postgres:alpine
+    restart: unless-stopped
+    volumes:
+      - nextcloud/data_base:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    networks:
+      - net_private
+  
+  nextcloud:
+    image: nextcloud:apache
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - next_data:/var/www/html
+    environment:
+      - POSTGRES_HOST=nextcloud_db
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    depends_on:
+      - nextcloud_db
+    networks:
+      - default
+      - net_private
+
+volumes:
+  next_data: {}
+  nextcloud_data_base: {}
+
+networks:
+  net_private:
+    driver: bridge
